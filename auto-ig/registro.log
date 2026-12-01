@@ -190,3 +190,7 @@ Secretos visibles para este flujo:
 2026-11-30 11:35:47  [ok] contenedor creado: 17971113513239740
 2026-11-30 11:35:47  [...] contenedor IN_PROGRESS (1/12)
 2026-11-30 11:35:55  [ok] historia publicada: 18041001053853419
+2026-12-01 18:47:11  [ok] cuenta: @loinazmartinezseguros
+2026-12-01 18:47:11  [ok] usando la imagen ya publicada: https://raw.githubusercontent.com/ramiloinaz1-spec/GLM-HISTORIAS/main/auto-ig/salida/historia_15-denuncia.jpg
+2026-12-01 18:47:16  [ok] contenedor creado: 17971320747239740
+2026-12-01 18:47:17  [error] no se pudo publicar: {'error': {'message': 'The requested resource does not exist', 'type': 'OAuthException', 'code': 24, 'error_subcode': 2207006, 'is_transient': False, 'error_user_title': 'Media Not Found', 'error_user_msg': 'The media with 17,971,320,747,239,740 cannot be found.', 'fbtrace_id': 'ABlaNffmqPPbZJc19ctvpcp'}}
