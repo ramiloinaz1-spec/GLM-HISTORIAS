@@ -139,17 +139,32 @@ def esperar_contenedor(contenedor, token, intentos=12, espera=5):
     return False
 
 
-def publicar(ig_user_id, token, contenedor):
-    datos = requests.post(
-        f"{API}/{ig_user_id}/media_publish",
-        data={"creation_id": contenedor, "access_token": token},
-        timeout=60,
-    ).json()
-    if "id" not in datos:
+def publicar(ig_user_id, token, contenedor, intentos=4, espera=20):
+    """Publica el contenedor.
+
+    Instagram a veces responde "Media Not Found" (codigo 24) aunque el
+    contenedor exista: su propio indice tarda unos segundos en verlo. Por eso
+    se reintenta unas cuantas veces antes de darse por vencido.
+    """
+    for i in range(1, intentos + 1):
+        datos = requests.post(
+            f"{API}/{ig_user_id}/media_publish",
+            data={"creation_id": contenedor, "access_token": token},
+            timeout=60,
+        ).json()
+        if "id" in datos:
+            log(f"[ok] historia publicada: {datos['id']}")
+            return datos["id"]
+
+        error = datos.get("error", {})
+        recuperable = error.get("code") == 24 or error.get("error_subcode") == 2207006
+        if recuperable and i < intentos:
+            log(f"[...] Instagram todavía no ve el contenedor ({i}/{intentos}), reintentando")
+            time.sleep(espera)
+            continue
+
         log(f"[error] no se pudo publicar: {datos}")
         sys.exit(1)
-    log(f"[ok] historia publicada: {datos['id']}")
-    return datos["id"]
 
 
 def main():

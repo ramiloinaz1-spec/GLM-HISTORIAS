@@ -50,6 +50,7 @@ jobs:
         id: control
         timeout-minutes: 330
         run: |
+          set -u
           export TZ=America/Argentina/Buenos_Aires
           FECHA=$(date +%F)
           MINUTOS=$((10#$(date +%H) * 60 + 10#$(date +%M)))
@@ -59,51 +60,32 @@ jobs:
           ESPERA_MAXIMA=300        # 5 horas; el tope de un trabajo es 6
           echo "FECHA=$FECHA" >> $GITHUB_ENV
           echo "Hora en Argentina: $FECHA $(date +%H:%M)"
-
+          DECISION=no
           if [ "${{ github.event_name }}" != "schedule" ]; then
-            echo "seguir=si" >> $GITHUB_OUTPUT
+            DECISION=si
             echo "Ejecución manual: se publica sin mirar la hora."
           elif [ -f "publicado/$FECHA.txt" ]; then
-            echo "seguir=no" >> $GITHUB_OUTPUT
             echo "La historia del $FECHA ya se publicó."
           elif [ "$DIA" -gt 5 ]; then
-            echo "seguir=no" >> $GITHUB_OUTPUT
             echo "Es fin de semana."
           elif [ "$MINUTOS" -gt "$LIMITE" ]; then
-            echo "seguir=no" >> $GITHUB_OUTPUT
             echo "Pasaron las 11:15. No se publica a destiempo."
           elif [ "$MINUTOS" -lt "$OBJETIVO" ]; then
             FALTA=$((OBJETIVO - MINUTOS))
             if [ "$FALTA" -gt "$ESPERA_MAXIMA" ]; then
-              echo "seguir=no" >> $GITHUB_OUTPUT
               echo "Faltan $FALTA minutos para las 8:35: demasiado. Otro intento lo tomará."
             else
               echo "Faltan $FALTA minutos para las 8:35. Esperando..."
               sleep $((FALTA * 60))
-              echo "seguir=si" >> $GITHUB_OUTPUT
+              DECISION=si
               echo "Son las $(date +%H:%M). Se publica."
             fi
           else
-            echo "seguir=si" >> $GITHUB_OUTPUT
+            DECISION=si
             echo "Dentro de la franja: se publica."
           fi
-
-          if [ "${{ github.event_name }}" != "schedule" ]; then
-            echo "seguir=si" >> $GITHUB_OUTPUT
-            echo "Ejecución manual: se publica sin mirar la hora."
-          elif [ -f "publicado/$FECHA.txt" ]; then
-            echo "seguir=no" >> $GITHUB_OUTPUT
-            echo "La historia del $FECHA ya se publicó."
-          elif [ "$DIA" -gt 5 ]; then
-            echo "seguir=no" >> $GITHUB_OUTPUT
-            echo "Es fin de semana."
-          elif [ "$MINUTOS" -lt "$DESDE" ] || [ "$MINUTOS" -gt "$HASTA" ]; then
-            echo "seguir=no" >> $GITHUB_OUTPUT
-            echo "Fuera de la franja de la mañana (8:30 a 11:15). No se publica."
-          else
-            echo "seguir=si" >> $GITHUB_OUTPUT
-            echo "Dentro de la franja: se publica."
-          fi
+          echo "Decisión: $DECISION"
+          echo "seguir=$DECISION" >> $GITHUB_OUTPUT
 
       - uses: actions/setup-python@v5
         if: steps.control.outputs.seguir == 'si'
