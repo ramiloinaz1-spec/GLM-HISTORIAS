@@ -25,6 +25,10 @@ on:
         description: "Probar sin publicar (true para simular)"
         required: false
         default: "false"
+      forzar:
+        description: "Publicar aunque ya se haya publicado hoy (true)"
+        required: false
+        default: "false"
 
 permissions:
   contents: write
@@ -61,11 +65,14 @@ jobs:
           echo "FECHA=$FECHA" >> $GITHUB_ENV
           echo "Hora en Argentina: $FECHA $(date +%H:%M)"
           DECISION=no
-          if [ "${{ github.event_name }}" != "schedule" ]; then
+          if [ "${{ github.event.inputs.forzar }}" = "true" ]; then
             DECISION=si
-            echo "Ejecución manual: se publica sin mirar la hora."
+            echo "Publicación forzada."
           elif [ -f "publicado/$FECHA.txt" ]; then
             echo "La historia del $FECHA ya se publicó."
+          elif [ "${{ github.event_name }}" != "schedule" ]; then
+            DECISION=si
+            echo "Ejecución manual: se publica sin mirar la hora."
           elif [ "$DIA" -gt 5 ]; then
             echo "Es fin de semana."
           elif [ "$MINUTOS" -gt "$LIMITE" ]; then
