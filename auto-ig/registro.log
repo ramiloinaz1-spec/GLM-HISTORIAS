@@ -202,3 +202,8 @@ Secretos visibles para este flujo:
 2026-12-02 13:43:01  [ok] contenedor creado: 17971413771239740
 2026-12-02 13:43:01  [...] contenedor IN_PROGRESS (1/12)
 2026-12-02 13:43:08  [ok] historia publicada: 18006663431796819
+2026-12-03 14:34:19  [ok] cuenta: @loinazmartinezseguros
+2026-12-03 14:34:19  [ok] usando la imagen ya publicada: https://raw.githubusercontent.com/ramiloinaz1-spec/GLM-HISTORIAS/main/auto-ig/salida/historia_02-choque.jpg
+2026-12-03 14:34:23  [ok] contenedor creado: 17971583484239740
+2026-12-03 14:34:23  [...] contenedor IN_PROGRESS (1/12)
+2026-12-03 14:34:31  [ok] historia publicada: 18142722034730167
